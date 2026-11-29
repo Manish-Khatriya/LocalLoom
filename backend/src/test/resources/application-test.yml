@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:localservice_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: test-secret-key-for-automated-junit-tests-only-1234567890
+  seed:
+    demo-data: true
+  razorpay:
+    mode: TEST
+    key-id: rzp_test_unit_key
+    key-secret: unit_test_rzp_secret
+    webhook-secret: unit_test_webhook_secret
+  mail:
+    enabled: false
