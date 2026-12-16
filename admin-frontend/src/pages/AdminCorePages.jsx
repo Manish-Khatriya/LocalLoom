@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
-import { Briefcase, CalendarCheck, IndianRupee, ShieldCheck, Users } from 'lucide-react';
+import { Briefcase, CalendarCheck, Eye, EyeOff, IndianRupee, ShieldCheck, Users } from 'lucide-react';
 import api from '../api/client';
 import { useAdminAuth } from '../context/AuthContext';
 import { AdminLayout, StatusBadge } from '../components/AdminLayout';
@@ -15,6 +15,7 @@ export function AdminLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('admin@localservice.com');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -52,7 +53,29 @@ export function AdminLoginPage() {
           </div>
           <div className="form-group">
             <label className="form-label">Password</label>
-            <input type="password" className="form-control" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter admin password" />
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                className="form-control"
+                style={{ paddingRight: 42 }}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter admin password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
+                  border: 'none', background: 'transparent', color: '#64748B', cursor: 'pointer',
+                  display: 'grid', placeItems: 'center', padding: 4,
+                }}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
           <button disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '11px 16px' }}>
             {loading ? 'Signing in...' : 'Sign In to Admin Panel'}

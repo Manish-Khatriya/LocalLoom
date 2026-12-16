@@ -1,9 +1,46 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../api/client';
+
+function PasswordInput({ value, onChange, placeholder, required = true }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div style={{ position: 'relative' }}>
+      <input
+        type={show ? 'text' : 'password'}
+        className="form-control"
+        style={{ paddingRight: 42 }}
+        required={required}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((v) => !v)}
+        aria-label={show ? 'Hide password' : 'Show password'}
+        style={{
+          position: 'absolute',
+          right: 10,
+          top: '50%',
+          transform: 'translateY(-50%)',
+          border: 'none',
+          background: 'transparent',
+          color: '#64748B',
+          cursor: 'pointer',
+          display: 'grid',
+          placeItems: 'center',
+          padding: 4,
+        }}
+      >
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
+    </div>
+  );
+}
 
 function AuthSplitShell({ activeTab, children }) {
   return (
@@ -95,7 +132,7 @@ export function LoginPage() {
         </div>
         <div className="form-group">
           <label className="form-label">Password</label>
-          <input type="password" className="form-control" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" />
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" />
         </div>
         <div style={{ textAlign: 'right', marginBottom: 18 }}>
           <Link to="/forgot-password" style={{ fontSize: 13, color: '#2563EB', fontWeight: 500 }}>Forgot Password?</Link>
@@ -152,7 +189,7 @@ export function RegisterPage() {
         </div>
         <div className="form-group">
           <label className="form-label">Password</label>
-          <input type="password" className="form-control" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 8 chars, upper, lower & number" />
+          <PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 8 chars, upper, lower & number" />
         </div>
         <button disabled={loading} className="btn btn-primary btn-block btn-lg">
           {loading ? 'Creating Account...' : 'Create Account'}
@@ -230,7 +267,7 @@ export function ResetPasswordPage() {
         </div>
         <div className="form-group">
           <label className="form-label">New Password</label>
-          <input type="password" className="form-control" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 8 chars, upper, lower & number" />
+          <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 8 chars, upper, lower & number" />
         </div>
         <button className="btn btn-primary btn-block">Update Password</button>
       </form>
