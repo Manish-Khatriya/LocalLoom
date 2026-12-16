@@ -1,25 +1,76 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  CheckCircle2, Clock, Hammer, Mail, MapPin, PaintRoller, Phone,
-  Search, ShieldCheck, Sparkles, Star, Wind, Wrench, Zap
+  Camera, CheckCircle2, Clock, Cpu, Droplets, Hammer, Mail, MapPin, PaintRoller, Phone,
+  Scissors, Search, ShieldAlert, ShieldCheck, Sparkles, Star, Trees, Wind, Wrench, Zap
 } from 'lucide-react';
 import api from '../api/client';
 import { ServiceCard } from '../components/Layout';
 import { useToast } from '../context/ToastContext';
 
-const ICON_MAP = { Wrench, Zap, Sparkles, Wind, PaintRoller, Hammer };
+const ICON_MAP = {
+  Wrench, Zap, Sparkles, Wind, PaintRoller, Hammer,
+  Cpu, ShieldAlert, Scissors, Droplets, Camera, Trees,
+};
+
+const HERO_SLIDES = [
+  {
+    image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80',
+    alt: 'Licensed electrician at work',
+    rating: '4.9★',
+    title: 'Licensed Electricians',
+    subtitle: '190+ safe installations & repairs',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1000&q=80',
+    alt: 'AC repair specialist',
+    rating: '4.8★',
+    title: 'AC Repair & Servicing',
+    subtitle: '90-day cooling warranty included',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80',
+    alt: 'Home deep cleaning team',
+    rating: '4.9★',
+    title: 'Deep Home Cleaning',
+    subtitle: 'Eco-safe hospital-grade sanitization',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=1000&q=80',
+    alt: 'Professional plumber',
+    rating: '4.8★',
+    title: 'Verified Plumbers',
+    subtitle: 'Same-day leak fix & fittings',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1000&q=80',
+    alt: 'Interior home painting',
+    rating: '4.8★',
+    title: 'Interior Painting',
+    subtitle: 'Clean finish & furniture masking',
+  },
+];
 
 export function HomePage() {
   const [categories, setCategories] = useState([]);
   const [popular, setPopular] = useState([]);
   const [query, setQuery] = useState('');
+  const [slideIdx, setSlideIdx] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     api.get('/categories').then((r) => setCategories(r.data.data || [])).catch(() => {});
     api.get('/services/popular').then((r) => setPopular(r.data.data || [])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const activeSlide = HERO_SLIDES[slideIdx];
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -56,19 +107,37 @@ export function HomePage() {
             </div>
           </div>
           <div className="hero-visual">
-            <img
-              src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80"
-              alt="Trusted technician"
-              className="hero-img"
-            />
-            <div className="hero-float-card">
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEF3C7', color: '#D97706', display: 'grid', placeItems: 'center' }}>
+            <div className="hero-carousel">
+              {HERO_SLIDES.map((slide, idx) => (
+                <img
+                  key={slide.title}
+                  src={slide.image}
+                  alt={slide.alt}
+                  className={`hero-img hero-slide-img ${idx === slideIdx ? 'active' : ''}`}
+                />
+              ))}
+            </div>
+            <div className="hero-float-card" key={activeSlide.title}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEF3C7', color: '#D97706', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <Star size={20} fill="#F59E0B" color="#F59E0B" />
               </div>
-              <div>
-                <strong style={{ display: 'block', fontSize: 14, color: '#142B4F' }}>4.8★ Average Rating</strong>
-                <span style={{ fontSize: 12, color: '#64748B' }}>Background-verified technicians</span>
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ display: 'block', fontSize: 14, color: '#142B4F' }}>
+                  {activeSlide.rating} {activeSlide.title}
+                </strong>
+                <span style={{ fontSize: 12, color: '#64748B' }}>{activeSlide.subtitle}</span>
               </div>
+            </div>
+            <div className="hero-dots" aria-label="Service showcase slides">
+              {HERO_SLIDES.map((s, idx) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  onClick={() => setSlideIdx(idx)}
+                  className={`hero-dot ${idx === slideIdx ? 'active' : ''}`}
+                  aria-label={`Show ${s.title}`}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -76,13 +145,17 @@ export function HomePage() {
 
       {/* Category Circles Strip */}
       <section className="container">
-        <div className="cat-strip">
-          {categories.slice(0, 6).map((cat) => {
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 28 }}>
+          <h2 style={{ fontSize: 20 }}>Browse by Category</h2>
+          <Link to="/categories" style={{ fontSize: 13.5, fontWeight: 600, color: '#2563EB' }}>All {categories.length} Categories →</Link>
+        </div>
+        <div className="cat-strip" style={{ paddingTop: 16 }}>
+          {categories.slice(0, 12).map((cat) => {
             const Icon = ICON_MAP[cat.iconName] || Wrench;
             return (
               <Link key={cat.id} to={`/services?category=${cat.slug}`} className="cat-pill">
                 <div className="cat-icon-circle"><Icon size={24} /></div>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#142B4F' }}>{cat.name}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#142B4F', textAlign: 'center' }}>{cat.name}</span>
               </Link>
             );
           })}
@@ -100,7 +173,7 @@ export function HomePage() {
         </div>
 
         <div className="grid-4">
-          {popular.slice(0, 4).map((s) => <ServiceCard key={s.id} service={s} />)}
+          {popular.slice(0, 8).map((s) => <ServiceCard key={s.id} service={s} />)}
         </div>
       </section>
 
@@ -196,11 +269,11 @@ export function ServicesPage() {
         </div>
       </div>
 
-      <div className="container" style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 28, padding: '32px 32px 48px' }}>
+      <div className="container services-layout">
         {/* Left Category Sidebar matching Screen 2 */}
         <aside className="card card-pad" style={{ alignSelf: 'start' }}>
           <h4 style={{ marginBottom: 14, fontSize: 15 }}>Categories</h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div className="category-filter-list">
             <button
               onClick={() => updateParam('category', '')}
               className={`dash-nav-item ${!activeCategory ? 'active' : ''}`}
@@ -236,8 +309,8 @@ export function ServicesPage() {
               <button className="btn btn-primary" type="submit">Search</button>
             </form>
             <select
-              className="form-control"
-              style={{ width: 190 }}
+              className="form-control services-sort-select"
+              style={{ minWidth: 160, width: 'auto', flex: '0 1 190px' }}
               value={sort}
               onChange={(e) => updateParam('sort', e.target.value)}
             >
@@ -336,15 +409,15 @@ export function ServiceDetailsPage() {
       </div>
 
       {/* Matches Screen 3 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.85fr', gap: 28, alignItems: 'start' }}>
+      <div className="service-detail-grid">
         <div>
           <img
             src={service.imageUrl}
             alt={service.name}
-            style={{ width: '100%', height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 20 }}
+            style={{ width: '100%', maxHeight: 340, height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 12, marginBottom: 20 }}
           />
           <div className="card card-pad" style={{ marginBottom: 22 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
               <span className="badge badge-info">{service.categoryName}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 600, color: '#F59E0B' }}>
                 <Star size={14} fill="#F59E0B" /> {Number(service.averageRating || 4.8).toFixed(1)} ({service.reviewCount} reviews)
@@ -360,7 +433,7 @@ export function ServiceDetailsPage() {
             <p style={{ color: '#475569', fontSize: 15, marginBottom: 18 }}>{service.description}</p>
 
             {service.highlights?.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="highlights-grid">
                 {service.highlights.map((h, i) => (
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: '#142B4F' }}>
                     <CheckCircle2 size={17} color="#16A34A" /> {h}
@@ -389,7 +462,7 @@ export function ServiceDetailsPage() {
         </div>
 
         {/* Sticky Book Service Card */}
-        <aside className="card card-pad" style={{ position: 'sticky', top: 90 }}>
+        <aside className="card card-pad service-detail-sticky">
           <h3 style={{ fontSize: 19, marginBottom: 16 }}>Book Service</h3>
           <div className="form-group">
             <label className="form-label">Select Date</label>

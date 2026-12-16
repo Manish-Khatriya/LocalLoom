@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Lock, ShieldCheck, XCircle } from 'lucide-react';
+import { Banknote, Building2, CheckCircle2, CreditCard, Lock, ShieldCheck, Smartphone, Wallet, XCircle } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -74,7 +74,7 @@ export function BookingFormPage() {
           <label className="form-label">Problem Description / Special Instructions</label>
           <textarea rows={3} className="form-control" placeholder="Describe the issue briefly so the technician brings the right tools..." value={problemDescription} onChange={(e) => setProblemDescription(e.target.value)} />
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
           <Link to={`/services/${serviceId}`} className="btn btn-outline">Back</Link>
           <button type="submit" className="btn btn-primary">Continue to Address →</button>
         </div>
@@ -151,9 +151,9 @@ export function AddressSelectionPage() {
           />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <Link to="/addresses" style={{ fontSize: 13, color: '#2563EB', fontWeight: 600 }}>Manage Saved Addresses</Link>
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link to={`/book/${serviceId}`} className="btn btn-outline">Back</Link>
             <button type="submit" className="btn btn-primary">Review Booking Summary →</button>
           </div>
@@ -279,11 +279,20 @@ export function BookingSummaryPage() {
   );
 }
 
+const PAYMENT_OPTIONS = [
+  { id: 'upi', label: 'UPI', desc: 'Google Pay, PhonePe, Paytm, BHIM UPI', icon: Smartphone, online: true },
+  { id: 'card', label: 'Credit / Debit Cards', desc: 'Visa, Mastercard, RuPay & Maestro', icon: CreditCard, online: true },
+  { id: 'netbanking', label: 'Net Banking', desc: 'HDFC, ICICI, SBI, Axis & 50+ Indian banks', icon: Building2, online: true },
+  { id: 'wallet', label: 'Wallets', desc: 'Paytm, Mobikwik, Freecharge & more', icon: Wallet, online: true },
+  { id: 'cod', label: 'Pay After Service', desc: 'Pay via Cash or UPI directly after service completion', icon: Banknote, online: false },
+];
+
 export function RazorpayPaymentPage() {
   const { bookingId } = useParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [booking, setBooking] = useState(null);
+  const [selectedMethod, setSelectedMethod] = useState('upi');
   const [loading, setLoading] = useState(false);
   const [configError, setConfigError] = useState('');
 
@@ -291,7 +300,27 @@ export function RazorpayPaymentPage() {
     api.get(`/bookings/${bookingId}`).then((r) => setBooking(r.data.data)).catch(() => {});
   }, [bookingId]);
 
+  const handlePayAfterService = async () => {
+    setLoading(true);
+    setConfigError('');
+    try {
+      await api.post(`/payments/pay-after-service/${bookingId}`);
+      showToast('Booking confirmed! Pay after service completion.', 'success');
+      navigate(`/booking-confirmation/${bookingId}`);
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Could not confirm Pay After Service booking';
+      setConfigError(msg);
+      showToast(msg, 'error');
+      setLoading(false);
+    }
+  };
+
   const startRazorpay = async () => {
+    if (selectedMethod === 'cod') {
+      await handlePayAfterService();
+      return;
+    }
+
     setLoading(true);
     setConfigError('');
     try {
@@ -304,6 +333,7 @@ export function RazorpayPaymentPage() {
         return;
       }
 
+      const methodLabel = PAYMENT_OPTIONS.find((m) => m.id === selectedMethod)?.label || 'Razorpay';
       const options = {
         key: order.razorpayKeyId,
         amount: order.amount,
@@ -315,6 +345,7 @@ export function RazorpayPaymentPage() {
           name: order.customerName,
           email: order.customerEmail,
           contact: order.customerPhone,
+          method: selectedMethod,
         },
         theme: { color: '#2563EB' },
         handler: async (response) => {
@@ -323,7 +354,7 @@ export function RazorpayPaymentPage() {
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
-              paymentMethod: 'Razorpay',
+              paymentMethod: methodLabel,
             });
             navigate(`/payment/success/${bookingId}`);
           } catch (err) {
@@ -362,18 +393,18 @@ export function RazorpayPaymentPage() {
   if (!booking) return <div className="container" style={{ padding: 40 }}><div className="skeleton" style={{ height: 260 }} /></div>;
 
   return (
-    <div className="container" style={{ padding: '40px 20px', maxWidth: 560 }}>
-      {/* Matches Screen 7 */}
+    <div className="container" style={{ padding: '36px 20px', maxWidth: 600 }}>
+      {/* Matches Screen 7 with selectable UPI, Cards, Net Banking, Wallets & Pay After Service */}
       <div className="card card-pad">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
           <div>
             <h1 style={{ fontSize: 22 }}>Complete Your Payment</h1>
-            <p style={{ fontSize: 13, color: '#64748B' }}>Secure &amp; encrypted Razorpay Checkout</p>
+            <p style={{ fontSize: 13, color: '#64748B' }}>Choose your preferred payment method</p>
           </div>
           <strong style={{ fontSize: 24, color: '#142B4F' }}>₹{booking.totalAmount}</strong>
         </div>
 
-        <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: 14, marginBottom: 20, fontSize: 13 }}>
+        <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10, padding: 14, marginBottom: 20, fontSize: 13 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ color: '#64748B' }}>Booking ID</span><strong>{booking.bookingCode}</strong>
           </div>
@@ -385,10 +416,50 @@ export function RazorpayPaymentPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20, fontSize: 14, color: '#475569' }}>
-          <div style={{ padding: 12, border: '1px solid #E2E8F0', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CreditCard size={18} color="#2563EB" /> UPI (GPay, PhonePe, Paytm), Cards, Net Banking &amp; Wallets
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 22 }}>
+          {PAYMENT_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const active = selectedMethod === opt.id;
+            return (
+              <label
+                key={opt.id}
+                onClick={() => setSelectedMethod(opt.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '13px 14px',
+                  borderRadius: 10,
+                  cursor: 'pointer',
+                  border: active ? '2px solid #2563EB' : '1px solid #E2E8F0',
+                  background: active ? '#EFF6FF' : '#fff',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={active}
+                  onChange={() => setSelectedMethod(opt.id)}
+                  style={{ accentColor: '#2563EB' }}
+                />
+                <span style={{
+                  width: 38, height: 38, borderRadius: 9, flexShrink: 0, display: 'grid', placeItems: 'center',
+                  background: active ? '#2563EB' : '#F1F5F9', color: active ? '#fff' : '#142B4F',
+                }}>
+                  <Icon size={18} />
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <strong style={{ fontSize: 14, color: '#142B4F' }}>{opt.label}</strong>
+                    {opt.id === 'upi' && <span className="badge badge-success" style={{ fontSize: 10.5 }}>Instant</span>}
+                    {opt.id === 'cod' && <span className="badge badge-warn" style={{ fontSize: 10.5 }}>No Advance</span>}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>{opt.desc}</div>
+                </div>
+              </label>
+            );
+          })}
         </div>
 
         {configError && (
@@ -398,11 +469,19 @@ export function RazorpayPaymentPage() {
         )}
 
         <button disabled={loading} onClick={startRazorpay} className="btn btn-primary btn-lg btn-block">
-          <Lock size={16} /> {loading ? 'Opening Razorpay...' : `Pay ₹${booking.totalAmount} Securely`}
+          <Lock size={16} />{' '}
+          {loading
+            ? 'Processing...'
+            : selectedMethod === 'cod'
+              ? `Confirm Booking (Pay ₹${booking.totalAmount} After Service)`
+              : `Pay ₹${booking.totalAmount} Securely`}
         </button>
 
         <p style={{ textAlign: 'center', fontSize: 12, color: '#64748B', marginTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <ShieldCheck size={15} color="#16A34A" /> Powered by Razorpay • Backend HMAC Signature Verified
+          <ShieldCheck size={15} color="#16A34A" />
+          {selectedMethod === 'cod'
+            ? 'Pay via Cash or UPI at your doorstep once service is done'
+            : 'Powered by Razorpay • Backend HMAC Signature Verified'}
         </p>
       </div>
     </div>
@@ -419,7 +498,7 @@ export function PaymentSuccessPage() {
         <p style={{ color: '#475569', marginBottom: 22 }}>
           Your payment has been cryptographically verified and your service booking is confirmed.
         </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link to={`/booking-confirmation/${bookingId}`} className="btn btn-primary">View Confirmation</Link>
           <Link to={`/bookings/${bookingId}/track`} className="btn btn-outline">Track Booking</Link>
         </div>
@@ -438,7 +517,7 @@ export function PaymentFailurePage() {
         <p style={{ color: '#475569', marginBottom: 22 }}>
           Your payment was declined or cancelled. Your booking has not been confirmed yet — you can safely retry payment below.
         </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link to={`/payment/${bookingId}`} className="btn btn-primary">Retry Payment</Link>
           <Link to="/bookings" className="btn btn-outline">My Bookings</Link>
         </div>

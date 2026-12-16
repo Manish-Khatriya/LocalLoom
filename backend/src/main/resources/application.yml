@@ -75,3 +75,8 @@ logging:
   level:
     com.localservice: INFO
     org.springframework.security: WARN
+
+management:
+  endpoint:
+    health:
+      show-details: always

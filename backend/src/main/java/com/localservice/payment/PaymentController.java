@@ -37,6 +37,12 @@ public class PaymentController {
         ));
     }
 
+    @PostMapping("/payments/pay-after-service/{bookingId}")
+    public ApiResponse<Map<String, Object>> payAfterService(@PathVariable Long bookingId,
+                                                            @AuthenticationPrincipal CustomUserDetails user) {
+        return ApiResponse.ok("Booking confirmed with Pay After Service", razorpayService.confirmPayAfterService(bookingId, user));
+    }
+
     @PostMapping("/payments/failure")
     public ApiResponse<Void> recordFailure(@RequestBody Map<String, String> body,
                                            @AuthenticationPrincipal CustomUserDetails user) {

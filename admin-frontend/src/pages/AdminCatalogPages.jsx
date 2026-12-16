@@ -27,7 +27,7 @@ export function AdminServicesPage() {
 
   return (
     <AdminLayout title="Service Management" subtitle="Add and manage marketplace services">
-      <div className="grid-2" style={{ alignItems: 'start', gridTemplateColumns: '1.5fr 0.85fr' }}>
+      <div className="admin-split-grid">
         <div className="card card-pad table-wrap">
           <table>
             <thead><tr><th>Service</th><th>Category</th><th>Price</th><th>Status</th></tr></thead>
@@ -86,7 +86,7 @@ export function AdminCategoriesPage() {
 
   return (
     <AdminLayout title="Category Management" subtitle="Manage service categories">
-      <div className="grid-2" style={{ alignItems: 'start', gridTemplateColumns: '1.4fr 0.85fr' }}>
+      <div className="admin-split-grid">
         <div className="card card-pad table-wrap">
           <table>
             <thead><tr><th>Name</th><th>Slug</th><th>Status</th></tr></thead>
@@ -133,7 +133,7 @@ export function AdminProvidersPage() {
 
   return (
     <AdminLayout title="Provider Management" subtitle="Verified service professionals and availability">
-      <div className="grid-2" style={{ alignItems: 'start', gridTemplateColumns: '1.5fr 0.85fr' }}>
+      <div className="admin-split-grid">
         <div className="card card-pad table-wrap">
           <table>
             <thead><tr><th>Name</th><th>City</th><th>Rating</th><th>Jobs</th><th>Available</th><th></th></tr></thead>
@@ -183,7 +183,7 @@ export function AdminProviderDetailsPage() {
           <div className="card card-pad">
             <h3 style={{ marginBottom: 10 }}>Assigned Bookings ({provider.assignedBookings?.length || 0})</h3>
             {(provider.assignedBookings || []).map((b) => (
-              <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #F1F5F9', fontSize: 13 }}>
+              <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: '8px 0', borderBottom: '1px solid #F1F5F9', fontSize: 13 }}>
                 <Link to={`/bookings/${b.id}`} style={{ color: '#2563EB', fontWeight: 600 }}>#{b.bookingCode} — {b.serviceName}</Link>
                 <StatusBadge status={b.status} />
               </div>
@@ -243,7 +243,7 @@ export function AdminCouponsPage() {
 
   return (
     <AdminLayout title="Coupon Management" subtitle="Create and manage promotional discount codes">
-      <div className="grid-2" style={{ alignItems: 'start', gridTemplateColumns: '1.4fr 0.85fr' }}>
+      <div className="admin-split-grid">
         <div className="card card-pad table-wrap">
           <table>
             <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used</th><th>Status</th></tr></thead>
@@ -323,8 +323,8 @@ export function AdminAuditLogsPage() {
   return (
     <AdminLayout title="Audit Logs" subtitle="Security and operational audit trail">
       <div className="card card-pad">
-        <form onSubmit={(e) => { e.preventDefault(); load(q); }} style={{ display: 'flex', gap: 10, marginBottom: 16, maxWidth: 400 }}>
-          <input className="form-control" placeholder="Filter by action, actor or entity..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <form onSubmit={(e) => { e.preventDefault(); load(q); }} style={{ display: 'flex', gap: 10, marginBottom: 16, maxWidth: 400, flexWrap: 'wrap' }}>
+          <input className="form-control" style={{ flex: 1, minWidth: 180 }} placeholder="Filter by action, actor or entity..." value={q} onChange={(e) => setQ(e.target.value)} />
           <button className="btn btn-primary">Search</button>
         </form>
         <div className="table-wrap">

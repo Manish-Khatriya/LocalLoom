@@ -158,6 +158,39 @@ public class RazorpayService {
     }
 
     @Transactional
+    public Map<String, Object> confirmPayAfterService(Long bookingId, CustomUserDetails user) {
+        Booking booking = bookingService.getAuthorizedBooking(bookingId, user);
+        if (booking.getStatus() != BookingStatus.PENDING_PAYMENT && booking.getStatus() != BookingStatus.PAYMENT_FAILED) {
+            throw ApiException.badRequest("Booking is already confirmed or cannot change payment method");
+        }
+
+        String codRef = "COD-" + booking.getBookingCode();
+        Payment payment = paymentRepository.findByRazorpayOrderId(codRef).orElseGet(() ->
+                paymentRepository.save(Payment.builder()
+                        .booking(booking)
+                        .razorpayOrderId(codRef)
+                        .amount(booking.getTotalAmount())
+                        .currency("INR")
+                        .paymentMethod("PAY_AFTER_SERVICE")
+                        .status("PAY_ON_DELIVERY")
+                        .webhookVerified(false)
+                        .build())
+        );
+
+        bookingService.confirmBookingAfterVerifiedPayment(booking, codRef);
+        auditService.log(user.getEmail(), "BOOKING_CONFIRMED_COD", "Payment", codRef,
+                "Booking " + booking.getBookingCode() + " confirmed with Pay After Service (Rs. " + payment.getAmount() + ")");
+
+        return Map.of(
+                "confirmed", true,
+                "bookingId", booking.getId(),
+                "bookingCode", booking.getBookingCode(),
+                "paymentMethod", "PAY_AFTER_SERVICE",
+                "status", "PAY_ON_DELIVERY"
+        );
+    }
+
+    @Transactional
     public void recordPaymentFailure(String orderId, String reason, CustomUserDetails user) {
         paymentRepository.findByRazorpayOrderId(orderId).ifPresent(payment -> {
             if (!user.isAdmin() && !payment.getBooking().getCustomer().getId().equals(user.getId())) {

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  Bell, Calendar, Check, CheckCircle2, Clock, Download, MapPin, Phone, Star, Trash2
+  ArrowRight, Bell, Calendar, Check, CheckCircle2, Clock, Compass, Download,
+  HelpCircle, MapPin, Phone, PlusCircle, Sparkles, Star, Trash2
 } from 'lucide-react';
 import api, { API_BASE } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -34,86 +35,167 @@ export function CustomerDashboardPage() {
 
   return (
     <DashboardLayout>
-      {/* Matches Screen 5 */}
-      <div style={{ marginBottom: 22 }}>
-        <h1 style={{ fontSize: 26 }}>Welcome, {user?.fullName?.split(' ')[0]}!</h1>
-        <p style={{ color: '#64748B', fontSize: 14 }}>Here&apos;s your service activity at a glance.</p>
-      </div>
-
-      <div className="grid-4" style={{ marginBottom: 24 }}>
-        <div className="kpi-card">
-          <div className="kpi-icon" style={{ background: '#EFF6FF', color: '#2563EB' }}><Calendar size={22} /></div>
-          <div>
-            <span style={{ fontSize: 12.5, color: '#64748B', fontWeight: 500 }}>Total Bookings</span>
-            <h2 style={{ fontSize: 28, lineHeight: 1.15 }}>{stats?.totalBookings ?? 0}</h2>
-          </div>
+      {/* Premium Welcome Banner */}
+      <div className="dash-welcome-banner">
+        <div>
+          <span className="dash-welcome-pill">
+            <Sparkles size={13} /> Customer Portal
+          </span>
+          <h1 style={{ color: '#fff', fontSize: 'clamp(22px, 3vw, 28px)', marginTop: 8, marginBottom: 4 }}>
+            Welcome back, {user?.fullName?.split(' ')[0]}!
+          </h1>
+          <p style={{ color: '#CBD5E1', fontSize: 13.5 }}>
+            Manage your bookings, track technicians live, and download GST invoices in one place.
+          </p>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-icon" style={{ background: '#DCFCE7', color: '#16A34A' }}><CheckCircle2 size={22} /></div>
-          <div>
-            <span style={{ fontSize: 12.5, color: '#64748B', fontWeight: 500 }}>Completed</span>
-            <h2 style={{ fontSize: 28, lineHeight: 1.15, color: '#16A34A' }}>{stats?.completedBookings ?? 0}</h2>
-          </div>
-        </div>
-        <div className="kpi-card">
-          <div className="kpi-icon" style={{ background: '#FEF3C7', color: '#D97706' }}><Clock size={22} /></div>
-          <div>
-            <span style={{ fontSize: 12.5, color: '#64748B', fontWeight: 500 }}>Upcoming</span>
-            <h2 style={{ fontSize: 28, lineHeight: 1.15, color: '#2563EB' }}>{stats?.upcomingBookings ?? 0}</h2>
-          </div>
-        </div>
-        <div className="kpi-card" style={{ justifyContent: 'space-between' }}>
-          <div>
-            <span style={{ fontSize: 12.5, color: '#64748B', fontWeight: 500, display: 'block', marginBottom: 6 }}>Need a Pro?</span>
-            <Link to="/services" className="btn btn-accent btn-sm">Book Service →</Link>
-          </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Link to="/services" className="btn btn-accent">
+            <PlusCircle size={16} /> Book a Service
+          </Link>
+          <Link to="/bookings" className="btn" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.22)' }}>
+            All Bookings
+          </Link>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.8fr', gap: 20, alignItems: 'start' }}>
+      {/* 4 Symmetric KPI Cards (4-col desktop, 2x2 mobile) */}
+      <div className="kpi-grid" style={{ marginBottom: 22 }}>
+        <div className="kpi-card">
+          <div className="kpi-icon" style={{ background: '#EFF6FF', color: '#2563EB' }}><Calendar size={20} /></div>
+          <div>
+            <span style={{ fontSize: 12, color: '#64748B', fontWeight: 500 }}>Total Bookings</span>
+            <h2 style={{ fontSize: 26, lineHeight: 1.15 }}>{stats?.totalBookings ?? 0}</h2>
+          </div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-icon" style={{ background: '#DCFCE7', color: '#16A34A' }}><CheckCircle2 size={20} /></div>
+          <div>
+            <span style={{ fontSize: 12, color: '#64748B', fontWeight: 500 }}>Completed</span>
+            <h2 style={{ fontSize: 26, lineHeight: 1.15, color: '#16A34A' }}>{stats?.completedBookings ?? 0}</h2>
+          </div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-icon" style={{ background: '#FEF3C7', color: '#D97706' }}><Clock size={20} /></div>
+          <div>
+            <span style={{ fontSize: 12, color: '#64748B', fontWeight: 500 }}>Upcoming</span>
+            <h2 style={{ fontSize: 26, lineHeight: 1.15, color: '#2563EB' }}>{stats?.upcomingBookings ?? 0}</h2>
+          </div>
+        </div>
+        <Link to="/services" className="kpi-card" style={{ borderColor: '#DBEAFE', background: '#F8FAFF' }}>
+          <div className="kpi-icon" style={{ background: '#2563EB', color: '#fff' }}><Sparkles size={20} /></div>
+          <div>
+            <span style={{ fontSize: 12, color: '#2563EB', fontWeight: 600 }}>Explore Catalog</span>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#142B4F', display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+              Book Now <ArrowRight size={14} />
+            </div>
+          </div>
+        </Link>
+      </div>
+
+      <div className="dash-split-grid">
+        {/* Recent Bookings with Service Thumbnails */}
         <div className="card card-pad">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h3>Recent Bookings</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div>
+              <h3 style={{ fontSize: 17 }}>Recent Bookings</h3>
+              <span style={{ fontSize: 12.5, color: '#64748B' }}>Your latest service appointments</span>
+            </div>
             <Link to="/bookings" style={{ fontSize: 13, color: '#2563EB', fontWeight: 600 }}>View All →</Link>
           </div>
+
           {!stats?.recentBookings?.length ? (
-            <p style={{ color: '#64748B', fontSize: 14 }}>No bookings yet. <Link to="/services" style={{ color: '#2563EB' }}>Explore services</Link>.</p>
+            <div style={{ textAlign: 'center', padding: '32px 16px', background: '#F8FAFC', borderRadius: 10, border: '1px dashed #CBD5E1' }}>
+              <Calendar size={32} color="#94A3B8" style={{ marginBottom: 10 }} />
+              <h4 style={{ marginBottom: 6 }}>No bookings yet</h4>
+              <p style={{ color: '#64748B', fontSize: 13.5, marginBottom: 16 }}>
+                Book a verified electrician, plumber, AC technician or home cleaner in 60 seconds.
+              </p>
+              <Link to="/services" className="btn btn-primary btn-sm">Browse Services</Link>
+            </div>
           ) : (
-            stats.recentBookings.map((b) => (
-              <Link
-                key={b.id}
-                to={`/bookings/${b.id}`}
-                style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  padding: '12px 0', borderBottom: '1px solid #F1F5F9', gap: 12,
-                }}
-              >
-                <div>
-                  <strong style={{ fontSize: 14 }}>{b.serviceName}</strong>
-                  <div style={{ fontSize: 12, color: '#64748B' }}>#{b.bookingCode} • {b.appointmentDate}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {stats.recentBookings.map((b) => (
+                <div key={b.id} className="dash-booking-row">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+                    <img
+                      src={b.serviceImage || 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=200&q=80'}
+                      alt={b.serviceName}
+                      className="dash-booking-thumb"
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <Link to={`/bookings/${b.id}`} style={{ fontWeight: 700, fontSize: 14.5, color: '#142B4F', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {b.serviceName}
+                      </Link>
+                      <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
+                        #{b.bookingCode} • {b.appointmentDate}
+                      </div>
+                      <div style={{ marginTop: 6 }}>
+                        <StatusBadge status={b.status} />
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
+                    <strong style={{ fontSize: 15, color: '#142B4F' }}>₹{b.totalAmount}</strong>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      {b.status === 'PENDING_PAYMENT' ? (
+                        <Link to={`/payment/${b.id}`} className="btn btn-accent btn-sm" style={{ padding: '5px 10px', fontSize: 12 }}>Pay</Link>
+                      ) : (
+                        <Link to={`/bookings/${b.id}/track`} className="btn btn-outline btn-sm" style={{ padding: '5px 10px', fontSize: 12 }}>Track</Link>
+                      )}
+                      <Link to={`/bookings/${b.id}`} className="btn btn-primary btn-sm" style={{ padding: '5px 10px', fontSize: 12 }}>View</Link>
+                    </div>
+                  </div>
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>₹{b.totalAmount}</div>
-                  <StatusBadge status={b.status} />
-                </div>
-              </Link>
-            ))
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="card card-pad">
-          <h3 style={{ marginBottom: 10 }}>Track Your Booking</h3>
-          <p style={{ fontSize: 13, color: '#64748B', marginBottom: 14 }}>Enter your booking code to view real-time status.</p>
-          <form onSubmit={handleTrack}>
-            <input
-              className="form-control"
-              placeholder="e.g. BK202611270001"
-              value={trackCode}
-              onChange={(e) => setTrackCode(e.target.value)}
-              style={{ marginBottom: 10 }}
-            />
-            <button className="btn btn-primary btn-block">Track Now</button>
-          </form>
+        {/* Right Column: Live Tracker + Quick Shortcuts */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div className="card card-pad">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <div className="kpi-icon" style={{ width: 38, height: 38, background: '#EFF6FF', color: '#2563EB' }}>
+                <Compass size={19} />
+              </div>
+              <div>
+                <h3 style={{ fontSize: 16 }}>Track Your Booking</h3>
+                <span style={{ fontSize: 12, color: '#64748B' }}>Live status &amp; technician info</span>
+              </div>
+            </div>
+            <form onSubmit={handleTrack} style={{ marginTop: 12 }}>
+              <input
+                className="form-control"
+                placeholder="Enter Booking ID (e.g. BK2026...)"
+                value={trackCode}
+                onChange={(e) => setTrackCode(e.target.value)}
+                style={{ marginBottom: 10 }}
+              />
+              <button className="btn btn-primary btn-block">Track Live Status</button>
+            </form>
+          </div>
+
+          <div className="card card-pad">
+            <h3 style={{ fontSize: 15.5, marginBottom: 12 }}>Quick Shortcuts</h3>
+            <div className="dash-shortcuts-grid">
+              <Link to="/addresses" className="dash-shortcut-tile">
+                <MapPin size={18} color="#2563EB" />
+                <span>Addresses</span>
+              </Link>
+              <Link to="/notifications" className="dash-shortcut-tile">
+                <Bell size={18} color="#D97706" />
+                <span>Alerts</span>
+              </Link>
+              <Link to="/reviews" className="dash-shortcut-tile">
+                <Star size={18} color="#16A34A" />
+                <span>My Reviews</span>
+              </Link>
+              <Link to="/contact" className="dash-shortcut-tile">
+                <HelpCircle size={18} color="#142B4F" />
+                <span>Support</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </DashboardLayout>
@@ -669,7 +751,7 @@ export function InvoicePage() {
             <p style={{ fontSize: 12, color: '#CBD5E1' }}>Local Service Marketplace</p>
           </div>
           <div className="card-pad">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
               <h2 style={{ fontSize: 20 }}>TAX INVOICE</h2>
               <a
                 href={`${API_BASE}/invoices/booking/${bookingId}/download`}
@@ -692,6 +774,7 @@ export function InvoicePage() {
                 <p><strong>Payment Ref:</strong> {invoice.paymentReference}</p>
               </div>
             </div>
+            <div className="table-wrap">
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, marginBottom: 18 }}>
               <thead>
                 <tr style={{ background: '#EFF6FF', textAlign: 'left' }}>
@@ -708,7 +791,8 @@ export function InvoicePage() {
                 </tr>
               </tbody>
             </table>
-            <div style={{ maxWidth: 260, marginLeft: 'auto', fontSize: 14 }}>
+            </div>
+            <div style={{ width: '100%', maxWidth: 260, marginLeft: 'auto', fontSize: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}><span>Subtotal</span><span>₹{invoice.subtotal}</span></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}><span>GST</span><span>₹{invoice.taxAmount}</span></div>
               {Number(invoice.discountAmount) > 0 && (

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { Footer, Navbar, ProtectedRoute } from './components/Layout';
@@ -20,9 +20,18 @@ import {
   MyProfilePage, MyReviewsPage, NotificationsPage, RescheduleBookingPage
 } from './pages/CustomerPortalPages';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <ToastProvider>
           <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>

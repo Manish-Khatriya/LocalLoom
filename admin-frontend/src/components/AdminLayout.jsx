@@ -1,8 +1,8 @@
-import React from 'react';
-import { NavLink, Navigate, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3, Bell, Briefcase, CalendarCheck, CreditCard, FileText, FolderKanban,
-  LayoutDashboard, LogOut, RotateCcw, ScrollText, Settings, ShieldCheck, Star, Tag, Users, Wrench
+  LayoutDashboard, LogOut, Menu, RotateCcw, ScrollText, Settings, ShieldCheck, Star, Tag, Users, Wrench, X
 } from 'lucide-react';
 import { useAdminAuth } from '../context/AuthContext';
 
@@ -34,15 +34,30 @@ export function ProtectedAdminRoute({ children }) {
 export function AdminLayout({ title, subtitle, actions, children }) {
   const { admin, logout } = useAdminAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <div className="admin-brand">
-          <span style={{ width: 32, height: 32, borderRadius: 8, background: '#142B4F', color: '#fff', display: 'grid', placeItems: 'center' }}>
-            <ShieldCheck size={18} />
-          </span>
-          <span>Admin Panel</span>
+      {drawerOpen && <div className="admin-backdrop" onClick={() => setDrawerOpen(false)} />}
+      <aside className={`admin-sidebar ${drawerOpen ? 'open' : ''}`}>
+        <div className="admin-brand" style={{ justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="40" height="40" rx="11" fill="#142B4F" />
+              <path d="M20 7.5C14.75 7.5 10.5 11.75 10.5 17C10.5 23.6 18.6 31.1 19.35 31.78C19.72 32.12 20.28 32.12 20.65 31.78C21.4 31.1 29.5 23.6 29.5 17C29.5 11.75 25.25 7.5 20 7.5Z" fill="#2563EB" />
+              <path d="M14.5 17.6L20 13L25.5 17.6V23H22V19.2H18V23H14.5V17.6Z" fill="#FFFFFF" />
+              <circle cx="28.5" cy="11.5" r="3.5" fill="#F59E0B" />
+            </svg>
+            <span style={{ letterSpacing: '-0.02em' }}>Local<span style={{ color: '#2563EB' }}>Admin</span></span>
+          </div>
+          <button type="button" className="admin-close-btn" onClick={() => setDrawerOpen(false)} aria-label="Close menu">
+            <X size={18} />
+          </button>
         </div>
         <nav style={{ flex: 1 }}>
           {NAV.map((item) => {
@@ -65,22 +80,51 @@ export function AdminLayout({ title, subtitle, actions, children }) {
 
       <div className="admin-main">
         <header className="admin-topbar">
-          <div>
-            <h2 style={{ fontSize: 20, lineHeight: 1.2 }}>{title}</h2>
-            {subtitle && <span style={{ fontSize: 12.5, color: '#64748B' }}>{subtitle}</span>}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+            <button type="button" className="admin-menu-btn" onClick={() => setDrawerOpen(true)} aria-label="Open navigation">
+              <Menu size={19} />
+            </button>
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ fontSize: 20, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h2>
+              {subtitle && <span className="admin-topbar-subtitle" style={{ fontSize: 12.5, color: '#64748B', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle}</span>}
+            </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
             {actions}
             <div className="admin-user-pill">
               <span className="admin-avatar">
                 {(admin?.fullName || 'A').slice(0, 1).toUpperCase()}
               </span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#142B4F' }}>{admin?.fullName}</span>
+              <span className="admin-user-name" style={{ fontSize: 13, fontWeight: 600, color: '#142B4F' }}>{admin?.fullName}</span>
             </div>
           </div>
         </header>
         <main className="admin-content">{children}</main>
       </div>
+
+      {/* Mobile Bottom Quick Navigation Bar */}
+      <nav className="admin-mobile-bottom-nav" aria-label="Admin quick navigation">
+        <NavLink to="/" end className="admin-bottom-tab">
+          <LayoutDashboard size={18} />
+          <span>Home</span>
+        </NavLink>
+        <NavLink to="/bookings" className="admin-bottom-tab">
+          <CalendarCheck size={18} />
+          <span>Bookings</span>
+        </NavLink>
+        <NavLink to="/users" className="admin-bottom-tab">
+          <Users size={18} />
+          <span>Users</span>
+        </NavLink>
+        <NavLink to="/refunds" className="admin-bottom-tab">
+          <RotateCcw size={18} />
+          <span>Refunds</span>
+        </NavLink>
+        <button type="button" onClick={() => setDrawerOpen(true)} className="admin-bottom-tab">
+          <Menu size={18} />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }

@@ -2,19 +2,37 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, CalendarCheck, ChevronDown, Clock, HelpCircle, LayoutDashboard, LogOut, MapPin,
-  Search, ShieldCheck, Star, User as UserIcon, UserCircle, Wrench
+  Menu, Search, ShieldCheck, Star, User as UserIcon, UserCircle, Wrench, X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+
+export function BrandLogo({ dark = false }) {
+  return (
+    <span className="brand-lockup">
+      <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill={dark ? '#2563EB' : '#142B4F'} />
+        <path d="M20 7.5C14.75 7.5 10.5 11.75 10.5 17C10.5 23.6 18.6 31.1 19.35 31.78C19.72 32.12 20.28 32.12 20.65 31.78C21.4 31.1 29.5 23.6 29.5 17C29.5 11.75 25.25 7.5 20 7.5Z" fill={dark ? '#142B4F' : '#2563EB'} />
+        <path d="M14.5 17.6L20 13L25.5 17.6V23H22V19.2H18V23H14.5V17.6Z" fill="#FFFFFF" />
+        <circle cx="28.5" cy="11.5" r="3.5" fill="#F59E0B" />
+      </svg>
+      <span className="brand-wordmark" style={{ color: dark ? '#FFFFFF' : '#142B4F' }}>
+        Local<span style={{ color: dark ? '#93C5FD' : '#2563EB' }}>Service</span>
+      </span>
+    </span>
+  );
+}
 
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
     setMenuOpen(false);
+    setMobileNavOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -37,8 +55,7 @@ export function Navbar() {
     <header className="navbar">
       <div className="container navbar-inner">
         <Link to="/" className="brand">
-          <span className="brand-icon"><Wrench size={19} /></span>
-          <span>LocalService</span>
+          <BrandLogo />
         </Link>
 
         <nav className="nav-links">
@@ -49,26 +66,26 @@ export function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <Link to="/search" className="btn btn-outline btn-sm" title="Search Services">
+          <Link to="/search" className="nav-icon-btn nav-hide-mobile" title="Search Services">
             <Search size={16} />
           </Link>
           {user ? (
             <>
-              <Link to="/notifications" className="btn btn-outline btn-sm" title="Notifications">
+              <Link to="/notifications" className="nav-icon-btn nav-hide-mobile" title="Notifications">
                 <Bell size={16} />
               </Link>
               <div className="profile-menu-wrap" ref={menuRef}>
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="btn btn-outline btn-sm profile-trigger"
+                  className="profile-trigger"
                   aria-expanded={menuOpen}
                 >
                   <span className="profile-avatar-dot">
-                    <UserCircle size={18} />
+                    <UserCircle size={16} />
                   </span>
-                  <span>{user.fullName?.split(' ')[0] || 'Account'}</span>
-                  <ChevronDown size={14} style={{ transition: 'transform 0.15s', transform: menuOpen ? 'rotate(180deg)' : 'none' }} />
+                  <span className="profile-name-text">{user.fullName?.split(' ')[0] || 'Account'}</span>
+                  <ChevronDown size={13} style={{ transition: 'transform 0.15s', transform: menuOpen ? 'rotate(180deg)' : 'none' }} />
                 </button>
 
                 {menuOpen && (
@@ -106,11 +123,30 @@ export function Navbar() {
             </>
           ) : (
             <Link to="/login" className="btn btn-primary btn-sm">
-              Login / Sign Up
+              Login
             </Link>
           )}
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
+
+      {mobileNavOpen && (
+        <nav className="mobile-nav-drawer">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/services">Services</NavLink>
+          <NavLink to="/categories">Categories</NavLink>
+          <NavLink to="/search">Search Services</NavLink>
+          <NavLink to="/contact">Support</NavLink>
+          {!user && <NavLink to="/register">Create Account</NavLink>}
+        </nav>
+      )}
     </header>
   );
 }
@@ -119,15 +155,17 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <div className="grid-4" style={{ marginBottom: 32 }}>
-          <div>
-            <div className="brand" style={{ color: '#fff', marginBottom: 12 }}>
-              <span className="brand-icon" style={{ background: '#2563EB' }}><Wrench size={18} /></span>
-              <span>LocalService</span>
+        <div className="footer-grid">
+          <div className="footer-brand-col">
+            <div className="brand" style={{ color: '#fff', marginBottom: 10 }}>
+              <BrandLogo dark />
             </div>
-            <p style={{ fontSize: 13, color: '#94A3B8' }}>
+            <p style={{ fontSize: 13.5, color: '#94A3B8', maxWidth: 300 }}>
               Verified electricians, plumbers, AC technicians, cleaners, painters and carpenters at your doorstep.
             </p>
+            <span className="footer-trust-pill">
+              <ShieldCheck size={15} /> 100% Verified Professionals
+            </span>
           </div>
           <div>
             <h4>Services</h4>
@@ -141,19 +179,24 @@ export function Footer() {
             <Link to="/dashboard">Dashboard</Link>
             <Link to="/bookings">My Bookings</Link>
             <Link to="/addresses">My Addresses</Link>
-            <Link to="/contact">Contact & Support</Link>
+            <Link to="/contact">Contact &amp; Support</Link>
           </div>
-          <div>
-            <h4>Legal & Trust</h4>
-            <Link to="/terms">Terms & Conditions</Link>
+          <div className="footer-legal-col">
+            <h4>Legal &amp; Policies</h4>
+            <Link to="/terms">Terms &amp; Conditions</Link>
             <Link to="/privacy">Privacy Policy</Link>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, marginTop: 10, color: '#F59E0B' }}>
-              <ShieldCheck size={16} /> 100% Verified Professionals
-            </span>
+            <Link to="/contact">Help Center</Link>
           </div>
         </div>
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 18, fontSize: 12, color: '#94A3B8', textAlign: 'center' }}>
-          © {new Date().getFullYear()} LocalService Marketplace. All rights reserved.
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} LocalService Marketplace. All rights reserved.</span>
+          <div className="footer-bottom-links">
+            <Link to="/terms">Terms</Link>
+            <span>•</span>
+            <Link to="/privacy">Privacy</Link>
+            <span>•</span>
+            <Link to="/contact">Support</Link>
+          </div>
         </div>
       </div>
     </footer>

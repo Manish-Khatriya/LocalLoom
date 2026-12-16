@@ -8,13 +8,13 @@ import api from '../api/client';
 function AuthSplitShell({ activeTab, children }) {
   return (
     <div className="container" style={{ padding: '44px 20px', maxWidth: 920 }}>
-      <div className="card" style={{ display: 'grid', gridTemplateColumns: '0.95fr 1.05fr', overflow: 'hidden' }}>
-        <div style={{ background: '#EFF6FF', padding: 32, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div className="card auth-split-grid">
+        <div className="auth-panel" style={{ background: '#EFF6FF', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <img
               src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80"
               alt="Modern home"
-              style={{ width: '100%', height: 170, objectFit: 'cover', borderRadius: 10, marginBottom: 20 }}
+              className="auth-hero-photo"
             />
             <h2 style={{ fontSize: 22, marginBottom: 8 }}>Join LocalService</h2>
             <p style={{ fontSize: 14, color: '#475569', marginBottom: 18 }}>
@@ -31,7 +31,7 @@ function AuthSplitShell({ activeTab, children }) {
           </p>
         </div>
 
-        <div style={{ padding: 32 }}>
+        <div className="auth-panel">
           {activeTab && (
             <div style={{ display: 'flex', borderBottom: '1px solid #E2E8F0', marginBottom: 24 }}>
               <Link

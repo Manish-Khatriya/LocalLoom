@@ -168,7 +168,7 @@ export function AdminDashboardPage() {
           {!data?.bookingsByCategory?.length ? (
             <p style={{ color: '#64748B', fontSize: 13, paddingTop: 70, textAlign: 'center' }}>No booking data yet — book a service to see live breakdown!</p>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px', alignItems: 'center', gap: 12 }}>
+            <div className="chart-pie-grid">
               <div style={{ width: '100%', height: 240 }}>
                 <ResponsiveContainer>
                   <PieChart>
@@ -263,8 +263,8 @@ export function AdminUsersPage() {
   return (
     <AdminLayout title="User Management" subtitle="Registered customers and account status">
       <div className="card card-pad">
-        <form onSubmit={(e) => { e.preventDefault(); load(q); }} style={{ display: 'flex', gap: 10, marginBottom: 16, maxWidth: 420 }}>
-          <input className="form-control" placeholder="Search by name, email or phone..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <form onSubmit={(e) => { e.preventDefault(); load(q); }} style={{ display: 'flex', gap: 10, marginBottom: 16, maxWidth: 420, flexWrap: 'wrap' }}>
+          <input className="form-control" style={{ flex: 1, minWidth: 180 }} placeholder="Search by name, email or phone..." value={q} onChange={(e) => setQ(e.target.value)} />
           <button className="btn btn-primary">Search</button>
         </form>
         <div className="table-wrap">
@@ -278,10 +278,12 @@ export function AdminUsersPage() {
                   <td>{u.phone || '—'}</td>
                   <td>{u.bookingCount}</td>
                   <td><StatusBadge status={u.active ? 'ACTIVE' : 'INACTIVE'} /></td>
-                  <td style={{ display: 'flex', gap: 8 }}>
-                    <Link to={`/users/${u.id}`} className="btn btn-outline btn-sm">Details</Link>
-                    <button onClick={() => toggleActive(u)} className="btn btn-outline btn-sm">{u.active ? 'Suspend' : 'Activate'}</button>
-                    <button onClick={() => deleteUser(u)} className="btn btn-danger btn-sm">Delete</button>
+                  <td>
+                    <div className="table-actions">
+                      <Link to={`/users/${u.id}`} className="btn btn-outline btn-sm">Details</Link>
+                      <button onClick={() => toggleActive(u)} className="btn btn-outline btn-sm">{u.active ? 'Suspend' : 'Activate'}</button>
+                      <button onClick={() => deleteUser(u)} className="btn btn-danger btn-sm">Delete</button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -311,7 +313,7 @@ export function AdminCustomerDetailsPage() {
           <div className="card card-pad">
             <h3 style={{ marginBottom: 12 }}>Booking History ({info.bookings.length})</h3>
             {info.bookings.map((b) => (
-              <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #F1F5F9', fontSize: 13 }}>
+              <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: '8px 0', borderBottom: '1px solid #F1F5F9', fontSize: 13 }}>
                 <Link to={`/bookings/${b.id}`} style={{ color: '#2563EB', fontWeight: 600 }}>#{b.bookingCode} — {b.serviceName}</Link>
                 <StatusBadge status={b.status} />
               </div>
@@ -332,6 +334,7 @@ export function AdminReportsPage() {
       <div className="grid-2">
         <div className="card card-pad">
           <h3 style={{ marginBottom: 12 }}>Popular Services</h3>
+          <div className="table-wrap">
           <table>
             <thead><tr><th>Service</th><th>Bookings</th><th>Revenue</th></tr></thead>
             <tbody>
@@ -344,9 +347,11 @@ export function AdminReportsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
         <div className="card card-pad">
           <h3 style={{ marginBottom: 12 }}>Monthly Summary</h3>
+          <div className="table-wrap">
           <table>
             <thead><tr><th>Month</th><th>Bookings</th><th>Revenue</th></tr></thead>
             <tbody>
@@ -359,6 +364,7 @@ export function AdminReportsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </AdminLayout>
