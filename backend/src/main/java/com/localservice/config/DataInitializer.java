@@ -94,8 +94,8 @@ public class DataInitializer implements CommandLineRunner {
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
             return;
         }
-        if (password.length() < 12) {
-            log.error("ADMIN_PASSWORD must be at least 12 characters. Admin bootstrap skipped.");
+        if (password.trim().length() < 8) {
+            log.error("ADMIN_PASSWORD must be at least 8 characters. Admin bootstrap skipped.");
             return;
         }
         if (userRepository.existsByEmailIgnoreCase(email.trim())) {
@@ -104,7 +104,7 @@ public class DataInitializer implements CommandLineRunner {
         userRepository.save(User.builder()
                 .fullName("Platform Admin")
                 .email(email.trim().toLowerCase())
-                .passwordHash(passwordEncoder.encode(password))
+                .passwordHash(passwordEncoder.encode(password.trim()))
                 .active(true)
                 .emailVerified(true)
                 .roles(Set.of(adminRole))
