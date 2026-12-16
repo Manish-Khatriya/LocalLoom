@@ -32,11 +32,39 @@ A full-stack local home service booking app built with Spring Boot, React, and M
 - **Frontend:** React 18, Vite, React Router, Axios, Recharts, Lucide Icons
 - **Tools:** Maven, Docker, JUnit 5
 
-## Project Folders
+## Project Structure
 
-- `backend/` — Spring Boot REST API
-- `customer-frontend/` — Customer React app (port `5173`)
-- `admin-frontend/` — Admin React app (port `5174`)
+```text
+LocalLoom/
+├── backend/
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/com/localservice/
+│       │   ├── admin/
+│       │   ├── audit/
+│       │   ├── booking/
+│       │   ├── catalog/
+│       │   ├── common/
+│       │   ├── config/
+│       │   ├── exception/
+│       │   ├── invoice/
+│       │   ├── notification/
+│       │   ├── payment/
+│       │   ├── provider/
+│       │   ├── security/
+│       │   └── user/
+│       ├── main/resources/
+│       │   ├── application.yml
+│       │   ├── db/migration/
+│       │   └── templates/email/
+│       └── test/
+├── customer-frontend/       # Customer React app (port 5173)
+├── admin-frontend/          # Admin React app (port 5174)
+├── docker-compose.yml
+├── .env.example
+└── .gitignore
+```
 
 ## Run Locally
 
