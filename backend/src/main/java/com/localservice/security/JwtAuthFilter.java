@@ -31,6 +31,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         try {
             Optional<String> tokenOpt = cookieUtil.getAccessToken(request);
+            if (tokenOpt.isEmpty()) {
+                String authHeader = request.getHeader("Authorization");
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                    tokenOpt = Optional.of(authHeader.substring(7).trim());
+                }
+            }
             if (tokenOpt.isPresent() && SecurityContextHolder.getContext().getAuthentication() == null) {
                 Claims claims = jwtService.parseAccessToken(tokenOpt.get());
                 String email = claims.getSubject();

@@ -56,7 +56,7 @@ public class AuthService {
                 .build();
         user = userRepository.save(user);
 
-        issueTokens(user, false, response);
+        String token = issueTokens(user, false, response);
 
         notificationService.create(user, "Welcome to LocalService!",
                 "Your account is ready. Browse trusted professionals and book your first service.",
@@ -76,7 +76,7 @@ public class AuthService {
         );
 
         auditService.log(user.getEmail(), "USER_REGISTERED", "User", String.valueOf(user.getId()), "Customer registered");
-        return toSummary(user);
+        return toSummary(user, token);
     }
 
     @Transactional
@@ -101,9 +101,9 @@ public class AuthService {
         }
 
         loginAttemptService.recordSuccess(email);
-        issueTokens(user, requireAdmin, response);
+        String token = issueTokens(user, requireAdmin, response);
         auditService.log(user.getEmail(), requireAdmin ? "ADMIN_LOGIN" : "USER_LOGIN", "User", String.valueOf(user.getId()), "Login successful");
-        return toSummary(user);
+        return toSummary(user, token);
     }
 
     @Transactional
@@ -131,8 +131,8 @@ public class AuthService {
             throw ApiException.forbidden("Account is inactive");
         }
 
-        issueTokens(user, isAdmin, response);
-        return toSummary(user);
+        String token = issueTokens(user, isAdmin, response);
+        return toSummary(user, token);
     }
 
     @Transactional
@@ -208,7 +208,7 @@ public class AuthService {
         return toSummary(user);
     }
 
-    private void issueTokens(User user, boolean isAdmin, HttpServletResponse response) {
+    private String issueTokens(User user, boolean isAdmin, HttpServletResponse response) {
         Set<String> roleNames = user.getRoles().stream()
                 .map(r -> r.getName().name())
                 .collect(Collectors.toSet());
@@ -225,9 +225,14 @@ public class AuthService {
 
         cookieUtil.addAccessTokenCookie(response, accessToken, isAdmin);
         cookieUtil.addRefreshTokenCookie(response, rawRefresh, isAdmin);
+        return accessToken;
     }
 
     public static AuthDtos.UserSummary toSummary(User user) {
+        return toSummary(user, null);
+    }
+
+    public static AuthDtos.UserSummary toSummary(User user, String accessToken) {
         return AuthDtos.UserSummary.builder()
                 .id(user.getId())
                 .fullName(user.getFullName())
@@ -236,6 +241,7 @@ public class AuthService {
                 .avatarUrl(user.getAvatarUrl())
                 .roles(user.getRoles().stream().map(r -> r.getName().name()).collect(Collectors.toSet()))
                 .active(user.isActive())
+                .accessToken(accessToken)
                 .build();
     }
 }

@@ -74,5 +74,6 @@ public class AuthDtos {
         private String avatarUrl;
         private Set<String> roles;
         private boolean active;
+        private String accessToken;
     }
 }

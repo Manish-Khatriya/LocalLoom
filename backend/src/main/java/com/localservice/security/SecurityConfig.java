@@ -48,6 +48,11 @@ public class SecurityConfig {
                         .csrfTokenRepository(csrfRepo)
                         .csrfTokenRequestHandler(requestHandler)
                         .ignoringRequestMatchers(
+                                request -> {
+                                    String client = request.getHeader("X-App-Client");
+                                    return "CUSTOMER".equalsIgnoreCase(client) || "ADMIN".equalsIgnoreCase(client);
+                                })
+                        .ignoringRequestMatchers(
                                 "/auth/**",
                                 "/payments/webhook",
                                 "/support/contact"))

@@ -13,6 +13,13 @@ const api = axios.create({
   },
 });
 
+// Short-lived access token kept strictly in JS memory (never localStorage) as a
+// fallback for mobile browsers that block cross-site third-party cookies.
+let accessToken = null;
+export function setAccessToken(token) {
+  accessToken = token || null;
+}
+
 // CSRF token kept in memory (works across domains in production)
 let csrfToken = null;
 export async function ensureCsrf(force = false) {
@@ -27,6 +34,9 @@ export async function ensureCsrf(force = false) {
 }
 
 api.interceptors.request.use(async (config) => {
+  if (accessToken && !config.headers?.Authorization) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
   const method = (config.method || 'get').toLowerCase();
   if (!['get', 'head', 'options'].includes(method) && !config.url?.includes('/auth/csrf')) {
     const token = await ensureCsrf();
@@ -48,7 +58,11 @@ api.interceptors.response.use(
     if (err.response?.status === 401 && !original._retry && !original.url?.includes('/auth/')) {
       original._retry = true;
       try {
-        await api.post('/auth/refresh');
+        const { data } = await api.post('/auth/refresh');
+        if (data?.data?.accessToken) {
+          setAccessToken(data.data.accessToken);
+          original.headers.Authorization = `Bearer ${data.data.accessToken}`;
+        }
         return api(original);
       } catch {
         // ignore

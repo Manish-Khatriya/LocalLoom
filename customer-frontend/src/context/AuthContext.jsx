@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import api, { ensureCsrf } from '../api/client';
+import api, { ensureCsrf, setAccessToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
@@ -25,6 +25,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
+    setAccessToken(data.data?.accessToken || null);
     await ensureCsrf();
     setUser(data.data);
     return data.data;
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const { data } = await api.post('/auth/register', payload);
+    setAccessToken(data.data?.accessToken || null);
     await ensureCsrf();
     setUser(data.data);
     return data.data;
@@ -41,6 +43,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } finally {
+      setAccessToken(null);
       setUser(null);
     }
   };
