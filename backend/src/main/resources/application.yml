@@ -84,6 +84,9 @@ logging:
     org.springframework.security: WARN
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoint:
     health:
       show-details: always
